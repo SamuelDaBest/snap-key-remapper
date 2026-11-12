@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing comes from the environment (GitHub secrets in CI), so the key never
+// lives in the repository. Without it, release builds fall back to the debug key.
+def releaseKeystore = System.getenv('SNAPKEY_KEYSTORE')
+
+android {
+    namespace 'com.snapremap'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.snapremap'
+        minSdk 31
+        targetSdk 36
+        // Bump both for every release; CI publishes a GitHub release for each new versionName.
+        versionCode 2
+        versionName '1.1'
+    }
+
+    buildFeatures {
+        aidl true
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('SNAPKEY_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SNAPKEY_KEY_ALIAS')
+                keyPassword System.getenv('SNAPKEY_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}

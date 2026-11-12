@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A side key with three press marks: tap, double tap, hold. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M60,30 h4 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-4 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z" />
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M40,40 a3,3 0 1 1 0,6 a3,3 0 1 1 0,-6 z" />
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M36,51 a3,3 0 1 1 0,6 a3,3 0 1 1 0,-6 z M44,51 a3,3 0 1 1 0,6 a3,3 0 1 1 0,-6 z" />
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M35,62 h10 a3,3 0 0 1 0,6 h-10 a3,3 0 0 1 0,-6 z" />
+</vector>
