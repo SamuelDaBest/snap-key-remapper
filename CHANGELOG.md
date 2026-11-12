@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2
+
+- Wider chatter filter (60 ms instead of 40 ms). On a real phone the key reported a 33 ms release in the middle of a press, close to the old limit; the shortest deliberate double click seen was 109 ms.
+- If you uninstall the app, the key goes back to its stock behavior within a minute, instead of doing nothing until the phone restarts.
+
 ## 1.1
 
 - Fixed occasional misread presses: a hold could come out as a tap, and a single tap could come out as a double click. The key's contact can chatter for a few milliseconds when pressed or released, and that chatter is now ignored.

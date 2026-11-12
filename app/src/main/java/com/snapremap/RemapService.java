@@ -66,7 +66,8 @@ public class RemapService extends IRemapService.Stub {
     private static final File JOURNAL = new File("/data/local/tmp/snapremap/events.log");
 
     // A release followed by a press within this window is contact chatter, not a second tap.
-    private static final long DEBOUNCE_MS = 40;
+    // Chatter of 33 ms has been seen; deliberate double clicks leave gaps of 100 ms and more.
+    private static final long DEBOUNCE_MS = 60;
 
     // Actions that need the screen on. Apps and links also ask to unlock, the camera doesn't.
     private static final Set<String> WAKES_SCREEN = new HashSet<>(
@@ -82,6 +83,7 @@ public class RemapService extends IRemapService.Stub {
     private volatile String cameraComponent;
     private volatile boolean running = true;
     private volatile boolean reopen;
+    private long lastInstallCheck; // reader thread only
 
     private volatile String device = "";
     private volatile boolean grabbed;
@@ -180,6 +182,7 @@ public class RemapService extends IRemapService.Stub {
             if (!config.optBoolean("enabled", true)) {
                 device = "";
                 reopen = false;
+                exitIfUninstalled();
                 sleep(500);
                 continue;
             }
@@ -218,7 +221,10 @@ public class RemapService extends IRemapService.Stub {
                         if (e.errno == OsConstants.EINTR) continue;
                         throw e;
                     }
-                    if (ready <= 0) continue;
+                    if (ready <= 0) {
+                        exitIfUninstalled();
+                        continue;
+                    }
                     if ((pfd.revents & (OsConstants.POLLERR | OsConstants.POLLHUP | OsConstants.POLLNVAL)) != 0) {
                         throw new IllegalStateException("input device went away");
                     }
@@ -248,6 +254,21 @@ public class RemapService extends IRemapService.Stub {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Quits once the app is uninstalled. Shizuku doesn't always stop the service then, and a
+     * leftover service would keep the key grabbed, so it would do nothing until a restart.
+     */
+    private void exitIfUninstalled() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastInstallCheck < 60_000) return;
+        lastInstallCheck = now;
+        // `pm path` prints nothing and exits with 1 for a package that isn't installed.
+        if (exec("pm path " + PKG).trim().equals("exit 1:")) {
+            Log.i(TAG, "app uninstalled, exiting");
+            System.exit(0);
         }
     }
 
