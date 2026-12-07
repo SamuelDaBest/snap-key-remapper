@@ -19,6 +19,8 @@ public final class Tool {
             System.out.println(RemapService.injectKey(Integer.parseInt(args[1])));
         } else if (args.length == 1 && args[0].equals("locked")) {
             System.out.println(RemapService.isKeyguardLocked());
+        } else if (args.length == 1 && args[0].equals("screenshot")) {
+            System.out.println(RemapService.takeScreenshot());
         } else if (args.length == 1 && args[0].equals("wakelock")) {
             // Holds the wake lock for 3 s; check it with `dumpsys power | grep SnapRemap` meanwhile.
             RemapService.WakeLock lock = new RemapService.WakeLock();
@@ -27,7 +29,7 @@ public final class Tool {
             lock.release();
             System.out.println("released");
         } else {
-            System.out.println("usage: Tool key <keycode> | Tool locked | Tool wakelock");
+            System.out.println("usage: Tool key <keycode> | Tool locked | Tool screenshot | Tool wakelock");
         }
     }
 }

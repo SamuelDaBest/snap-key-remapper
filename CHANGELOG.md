@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3
+
+- "Take a screenshot" now works in every app that allows screenshots, including Privat24. It used to send a screenshot key press, which ColorOS offers to the open app first; some apps swallow every key, so nothing happened. It now asks the ColorOS screenshot service directly, the same way the volume-down + power shortcut does. Apps that forbid screenshots still refuse them as usual.
+
 ## 1.2
 
 - Wider chatter filter (60 ms instead of 40 ms). On a real phone the key reported a 33 ms release in the middle of a press, close to the old limit; the shortest deliberate double click seen was 109 ms.

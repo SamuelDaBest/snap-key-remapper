@@ -15,8 +15,8 @@ android {
         minSdk 31
         targetSdk 36
         // Bump both for every release; CI publishes a GitHub release for each new versionName.
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
 
     buildFeatures {

@@ -2,6 +2,7 @@ package com.snapremap;
 
 import android.hardware.input.InputManager;
 import android.os.Binder;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Process;
 import android.os.SystemClock;
@@ -442,6 +443,10 @@ public class RemapService extends IRemapService.Stub {
             runner.execute(() -> exec("cmd vibrator_manager synced oneshot 25"));
         }
         runner.execute(() -> {
+            if ("screenshot".equals(action) && takeScreenshot()) {
+                lastError = "";
+                return;
+            }
             if (key != 0) {
                 lastError = injectKey(key) ? "" : "Couldn't send key " + key;
                 return;
@@ -464,7 +469,7 @@ public class RemapService extends IRemapService.Stub {
             case "stock_hold":
                 return 782; // KEYCODE_ACTION_BUTTON_LONG_PRESS
             case "screenshot":
-                return KeyEvent.KEYCODE_SYSRQ;
+                return KeyEvent.KEYCODE_SYSRQ; // only if takeScreenshot() isn't available
             case "play_pause":
                 return KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
             case "next":
@@ -483,6 +488,27 @@ public class RemapService extends IRemapService.Stub {
                 return KeyEvent.KEYCODE_SLEEP;
             default:
                 return 0;
+        }
+    }
+
+    /**
+     * Takes a screenshot through the ColorOS screenshot service, like the volume-down + power
+     * shortcut does. The screenshot key (SYSRQ) is offered to the app in front first and only
+     * becomes a screenshot if the app ignores it, and some apps (Privat24) swallow every key.
+     * Apps that forbid screenshots still get the system's usual refusal.
+     */
+    static boolean takeScreenshot() {
+        try {
+            Object binder = Class.forName("android.os.ServiceManager")
+                    .getMethod("getService", String.class).invoke(null, "color_screenshot");
+            if (binder == null) return false;
+            Object service = Class.forName("com.oplus.screenshot.IOplusScreenshotManager$Stub")
+                    .getMethod("asInterface", IBinder.class).invoke(null, binder);
+            service.getClass().getMethod("takeScreenshot", Bundle.class).invoke(service, (Object) null);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "ColorOS screenshot service unavailable", t);
+            return false;
         }
     }
 
